@@ -15,8 +15,13 @@ window.addEventListener('DOMContentLoaded', () => {
         showView('guest-view');
     });
 
-    document.getElementById('btn-admin').addEventListener('click', () => {
-        showView('admin-view');
+    document.getElementById('btn-admin').addEventListener('click', async () => {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+            showView('admin-view');
+        } else {
+            showView('admin-login-view');
+        }
     });
 });
 
@@ -26,7 +31,6 @@ function showView(id) {
     if (id === 'admin-view') fetchAdminData();
 }
 
-// Live photo preview generator
 function previewImage(input, previewId) {
     const preview = document.getElementById(previewId);
     if (input.files && input.files[0]) {
@@ -37,6 +41,38 @@ function previewImage(input, previewId) {
         };
         reader.readAsDataURL(input.files[0]);
     }
+}
+
+// Handle Admin Authentication Login
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('admin-email').value;
+    const password = document.getElementById('admin-password').value;
+    const btn = document.getElementById('login-submit-btn');
+
+    btn.innerText = 'Authenticating...';
+    btn.disabled = true;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        alert('Login failed: ' + error.message);
+    } else {
+        document.getElementById('login-form').reset();
+        showView('admin-view');
+    }
+
+    btn.innerText = 'Log In';
+    btn.disabled = false;
+});
+
+// Logout Admin Session
+async function logoutAdmin() {
+    await supabaseClient.auth.signOut();
+    showView('home-view');
 }
 
 async function uploadFile(file, path) {
