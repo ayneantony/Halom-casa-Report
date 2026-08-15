@@ -8,6 +8,9 @@
 </head>
 <body>
     <div class="container">
+        <!-- Toast Notification Container -->
+        <div id="toast-container"></div>
+
         <!-- Main Dashboard View -->
         <div id="home-view" class="card">
             <div class="brand">
@@ -106,6 +109,11 @@
                 <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
             </div>
 
+            <!-- Export & Download Data -->
+            <button class="btn primary" onclick="downloadGuestCSV()" style="margin-bottom: 16px;">
+                📥 Download Guest Records (CSV)
+            </button>
+
             <div class="danger-zone">
                 <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Clear Past Pool Tests</button>
                 <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Clear Past Guest Details</button>
@@ -119,7 +127,13 @@
         </div>
     </div>
 
+    <!-- Full-Screen Lightbox Modal -->
+    <div id="image-modal" class="modal hidden" onclick="closeImageModal()">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="modal-img">
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=4.0"></script>
+    <script src="script.js?v=6.0"></script>
 </body>
 </html>
