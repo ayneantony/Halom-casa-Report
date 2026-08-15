@@ -109,14 +109,17 @@
                 <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
             </div>
 
-            <!-- Export & Download Data -->
-            <button class="btn primary" onclick="downloadGuestCSV()" style="margin-bottom: 16px;">
-                📥 Download Guest Records (CSV)
+            <!-- Export Full Report with Embedded Images -->
+            <button class="btn primary" onclick="downloadGuestReport()" style="margin-bottom: 16px;">
+                📥 Download Full Guest Report (with Photos)
             </button>
 
+            <!-- Danger Zone: Deletion Controls -->
             <div class="danger-zone">
-                <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Clear Past Pool Tests</button>
-                <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Clear Past Guest Details</button>
+                <button class="btn-delete" onclick="deleteTodayGuestLogs()">🗑️ Delete Today's Guest Details</button>
+                <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Delete Past Guest Details (Before Today)</button>
+                <button class="btn-delete" onclick="deleteTodayPoolLogs()">🗑️ Delete Today's Pool Tests</button>
+                <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Delete Past Pool Tests (Before Today)</button>
             </div>
 
             <h3 class="section-title">Pool Logs</h3>
@@ -134,6 +137,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=6.0"></script>
+    <script src="script.js?v=7.0"></script>
 </body>
 </html>
