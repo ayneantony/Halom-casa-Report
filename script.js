@@ -17,7 +17,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-guest').addEventListener('click', () => {
         showView('guest-view');
-        document.getElementById('guest-id').click();
     });
 
     document.getElementById('btn-admin').addEventListener('click', () => {
@@ -113,13 +112,16 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
 
     if (idUrl) {
         const { error } = await supabaseClient.from('guest_logs').insert([{
+            full_name: document.getElementById('guest-name').value.trim(),
+            phone: document.getElementById('guest-phone').value.trim(),
+            guest_count: document.getElementById('guest-count').value,
             id_photo_url: idUrl
         }]);
 
         if (error) {
             alert('Database Error: ' + error.message);
         } else {
-            alert('Guest ID logged successfully!');
+            alert('Guest details logged successfully!');
             e.target.reset();
             document.getElementById('guest-preview-img').classList.add('hidden');
             showView('home-view');
@@ -129,37 +131,55 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     btn.disabled = false;
 });
 
+// Helper for log deletion animation
+async function animateAndDeleteLogs(containerId, deleteAction) {
+    const logItems = document.querySelectorAll(`#${containerId} .log-item`);
+    
+    if (logItems.length === 0) {
+        alert("No past records to clear.");
+        return;
+    }
+
+    logItems.forEach(item => item.classList.add('deleting'));
+
+    setTimeout(async () => {
+        await deleteAction();
+    }, 400);
+}
+
 async function deleteAllPoolLogs() {
     const today = new Date().toISOString().split('T')[0];
     if (confirm("Delete all pool test results before today?")) {
-        const { error } = await supabaseClient
-            .from('pool_logs')
-            .delete()
-            .lt('created_at', `${today}T00:00:00.000Z`);
+        await animateAndDeleteLogs('admin-pool-list', async () => {
+            const { error } = await supabaseClient
+                .from('pool_logs')
+                .delete()
+                .lt('created_at', `${today}T00:00:00.000Z`);
 
-        if (error) {
-            alert('Delete Error: ' + error.message);
-        } else {
-            alert("Past pool logs cleared!");
-            fetchAdminData();
-        }
+            if (error) {
+                alert('Delete Error: ' + error.message);
+            } else {
+                fetchAdminData();
+            }
+        });
     }
 }
 
 async function deleteAllGuestLogs() {
     const today = new Date().toISOString().split('T')[0];
-    if (confirm("Delete all guest IDs before today?")) {
-        const { error } = await supabaseClient
-            .from('guest_logs')
-            .delete()
-            .lt('created_at', `${today}T00:00:00.000Z`);
+    if (confirm("Delete all guest details before today?")) {
+        await animateAndDeleteLogs('admin-guest-list', async () => {
+            const { error } = await supabaseClient
+                .from('guest_logs')
+                .delete()
+                .lt('created_at', `${today}T00:00:00.000Z`);
 
-        if (error) {
-            alert('Delete Error: ' + error.message);
-        } else {
-            alert("Past guest logs cleared!");
-            fetchAdminData();
-        }
+            if (error) {
+                alert('Delete Error: ' + error.message);
+            } else {
+                fetchAdminData();
+            }
+        });
     }
 }
 
@@ -192,7 +212,8 @@ async function fetchAdminData() {
         guestData.forEach(item => {
             guestDiv.innerHTML += `
                 <div class="log-item">
-                    <small style="color:#64748b;">📅 ${new Date(item.created_at).toLocaleString()}</small><br>
+                    <strong>${item.full_name || 'N/A'}</strong> (${item.guest_count || 1} Guest${item.guest_count > 1 ? 's' : ''})<br>
+                    <small style="color:#64748b;">📞 ${item.phone || 'N/A'} | 📅 ${new Date(item.created_at).toLocaleString()}</small><br>
                     <img src="${item.id_photo_url}" alt="Guest ID" />
                 </div>`;
         });
