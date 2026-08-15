@@ -1,11 +1,19 @@
-// Connected to your Halom Casa Supabase Project
 const SUPABASE_URL = 'https://kykbsaubbssotcnltkya.supabase.co';
 const SUPABASE_KEY = 'Sb_publishable_N8qfdxd3lZe3Ap2mpmN_WQ_hR4YLNV_';
 
-// Correct initialization for Supabase v2
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient;
 
-// Switch between screen views
+// Initialize Supabase safely once page loads
+window.addEventListener('DOMContentLoaded', () => {
+    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Attach click listeners to main buttons
+    document.getElementById('btn-pool').addEventListener('click', () => showView('pool-view'));
+    document.getElementById('btn-guest').addEventListener('click', () => showView('guest-view'));
+    document.getElementById('btn-admin').addEventListener('click', () => showView('admin-view'));
+});
+
+// View switching function
 function showView(id) {
     document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
@@ -25,7 +33,7 @@ async function uploadFile(file, path) {
     return data.publicUrl;
 }
 
-// Handle Option 1: Pool Form Submission
+// Handle Option 1 Form
 document.getElementById('pool-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = document.getElementById('pool-photo').files[0];
@@ -43,7 +51,7 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
     }
 });
 
-// Handle Option 2: Guest Registration Submission
+// Handle Option 2 Form
 document.getElementById('guest-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = document.getElementById('guest-id').files[0];
@@ -67,7 +75,7 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     }
 });
 
-// Fetch & Display Records on Admin Dashboard
+// Fetch Data for Admin Dashboard
 async function fetchAdminData() {
     const filterDate = document.getElementById('admin-date-filter').value;
     
