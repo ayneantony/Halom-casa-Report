@@ -79,6 +79,8 @@ label {
 input[type="text"],
 input[type="tel"],
 input[type="number"],
+input[type="email"],
+input[type="password"],
 input[type="date"] {
     width: 100%;
     padding: 14px;
@@ -181,6 +183,23 @@ input:focus {
     padding: 8px 14px;
     font-size: 0.875rem;
     margin-bottom: 16px;
+}
+
+.btn-delete {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-delete:hover {
+    background-color: #dc2626;
 }
 
 .log-list {
