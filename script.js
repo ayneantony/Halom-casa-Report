@@ -1,7 +1,9 @@
 // Connected to your Halom Casa Supabase Project
 const SUPABASE_URL = 'https://kykbsaubbssotcnltkya.supabase.co';
 const SUPABASE_KEY = 'Sb_publishable_N8qfdxd3lZe3Ap2mpmN_WQ_hR4YLNV_';
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Correct initialization for Supabase v2
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Switch between screen views
 function showView(id) {
@@ -13,13 +15,13 @@ function showView(id) {
 // Upload file to Supabase Cloud Storage
 async function uploadFile(file, path) {
     const filePath = `${path}/${Date.now()}_${file.name}`;
-    const { error } = await supabase.storage.from('uploads').upload(filePath, file);
+    const { error } = await supabaseClient.storage.from('uploads').upload(filePath, file);
     if (error) { 
         alert('Upload Failed: ' + error.message); 
         return null; 
     }
     
-    const { data } = supabase.storage.from('uploads').getPublicUrl(filePath);
+    const { data } = supabaseClient.storage.from('uploads').getPublicUrl(filePath);
     return data.publicUrl;
 }
 
@@ -30,7 +32,7 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
     const photoUrl = await uploadFile(file, 'pool');
     
     if (photoUrl) {
-        const { error } = await supabase.from('pool_logs').insert([{ photo_url: photoUrl }]);
+        const { error } = await supabaseClient.from('pool_logs').insert([{ photo_url: photoUrl }]);
         if (error) {
             alert('Database save error: ' + error.message);
         } else {
@@ -48,7 +50,7 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     const idUrl = await uploadFile(file, 'guest-ids');
 
     if (idUrl) {
-        const { error } = await supabase.from('guest_logs').insert([{
+        const { error } = await supabaseClient.from('guest_logs').insert([{
             full_name: document.getElementById('guest-name').value,
             phone: document.getElementById('guest-phone').value,
             guest_count: document.getElementById('guest-count').value,
@@ -69,8 +71,8 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
 async function fetchAdminData() {
     const filterDate = document.getElementById('admin-date-filter').value;
     
-    let { data: poolData } = await supabase.from('pool_logs').select('*').order('created_at', { ascending: false });
-    let { data: guestData } = await supabase.from('guest_logs').select('*').order('created_at', { ascending: false });
+    let { data: poolData } = await supabaseClient.from('pool_logs').select('*').order('created_at', { ascending: false });
+    let { data: guestData } = await supabaseClient.from('guest_logs').select('*').order('created_at', { ascending: false });
 
     if (filterDate) {
         if (poolData) poolData = poolData.filter(item => item.created_at.startsWith(filterDate));
