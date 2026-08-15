@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Halom Casa | Management Portal</title>
+    <title>Halom Casa | Camera Portal</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -12,23 +12,24 @@
         <div id="home-view" class="card">
             <h1>Welcome to Halom Casa</h1>
             <p>Select an option below:</p>
-            <button id="btn-pool" class="btn primary">Option 1: Pool Test Upload</button>
+            <button id="btn-pool" class="btn primary">Option 1: Snap Pool Test</button>
             <button id="btn-guest" class="btn secondary">Option 2: Guest Registration</button>
             <button id="btn-admin" class="btn link">Admin Portal</button>
         </div>
 
-        <!-- Option 1: Pool Upload View -->
+        <!-- Option 1: Pool Direct Camera View -->
         <div id="pool-view" class="card hidden">
             <button class="btn back" onclick="showView('home-view')">← Back</button>
-            <h2>Pool Test Upload</h2>
+            <h2>Pool Test Camera</h2>
             <form id="pool-form">
-                <label for="pool-photo">Upload Test Result Photo:</label>
-                <input type="file" id="pool-photo" accept="image/*" required>
-                <button type="submit" class="btn primary">Submit Pool Photo</button>
+                <label for="pool-photo">Take Photo of Test:</label>
+                <!-- Direct camera capture attribute added -->
+                <input type="file" id="pool-photo" accept="image/*" capture="environment" required>
+                <button type="submit" class="btn primary">Upload Pool Photo</button>
             </form>
         </div>
 
-        <!-- Option 2: Guest Registration View -->
+        <!-- Option 2: Guest Registration Camera View -->
         <div id="guest-view" class="card hidden">
             <button class="btn back" onclick="showView('home-view')">← Back</button>
             <h2>Guest Registration</h2>
@@ -42,8 +43,9 @@
                 <label for="guest-count">Number of Guests:</label>
                 <input type="number" id="guest-count" min="1" value="1" required>
 
-                <label for="guest-id">Upload ID Proof Photo:</label>
-                <input type="file" id="guest-id" accept="image/*" required>
+                <label for="guest-id">Take Photo of ID Proof:</label>
+                <!-- Direct camera capture attribute added -->
+                <input type="file" id="guest-id" accept="image/*" capture="environment" required>
 
                 <button type="submit" class="btn secondary">Submit Registration</button>
             </form>
@@ -64,7 +66,6 @@
         </div>
     </div>
 
-    <!-- Load Supabase JS SDK first, then script.js -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
