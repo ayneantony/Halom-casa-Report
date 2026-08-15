@@ -8,7 +8,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-pool').addEventListener('click', () => {
         showView('pool-view');
-        // Triggers the camera opening instantly on tap
         document.getElementById('pool-photo').click();
     });
 
@@ -27,11 +26,24 @@ function showView(id) {
     if (id === 'admin-view') fetchAdminData();
 }
 
+// Live photo preview generator
+function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
 async function uploadFile(file, path) {
     const filePath = `${path}/${Date.now()}_${file.name}`;
     const { error } = await supabaseClient.storage.from('uploads').upload(filePath, file);
     if (error) { 
-        alert('Upload Failed: ' + error.message); 
+        alert('Upload Error: ' + error.message); 
         return null; 
     }
     
@@ -41,9 +53,11 @@ async function uploadFile(file, path) {
 
 document.getElementById('pool-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const file = document.getElementById('pool-photo').files[0];
-    if (!file) return;
+    const btn = document.getElementById('pool-submit-btn');
+    btn.innerText = 'Uploading...';
+    btn.disabled = true;
 
+    const file = document.getElementById('pool-photo').files[0];
     const photoUrl = await uploadFile(file, 'pool');
     
     if (photoUrl) {
@@ -51,18 +65,23 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
         if (error) {
             alert('Database save error: ' + error.message);
         } else {
-            alert('Pool test photo uploaded successfully!');
+            alert('Pool test logged successfully!');
             e.target.reset();
+            document.getElementById('pool-preview-img').classList.add('hidden');
             showView('home-view');
         }
     }
+    btn.innerText = 'Upload Entry';
+    btn.disabled = false;
 });
 
 document.getElementById('guest-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const file = document.getElementById('guest-id').files[0];
-    if (!file) return;
+    const btn = document.getElementById('guest-submit-btn');
+    btn.innerText = 'Saving...';
+    btn.disabled = true;
 
+    const file = document.getElementById('guest-id').files[0];
     const idUrl = await uploadFile(file, 'guest-ids');
 
     if (idUrl) {
@@ -76,11 +95,14 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
         if (error) {
             alert('Database save error: ' + error.message);
         } else {
-            alert('Guest details uploaded successfully!');
+            alert('Guest registered successfully!');
             e.target.reset();
+            document.getElementById('guest-preview-img').classList.add('hidden');
             showView('home-view');
         }
     }
+    btn.innerText = 'Submit Check-In';
+    btn.disabled = false;
 });
 
 async function fetchAdminData() {
@@ -95,27 +117,25 @@ async function fetchAdminData() {
     }
 
     const poolDiv = document.getElementById('admin-pool-list');
-    poolDiv.innerHTML = (poolData && poolData.length) ? '' : '<p>No pool records found.</p>';
+    poolDiv.innerHTML = (poolData && poolData.length) ? '' : '<p style="color:#64748b;">No pool records found.</p>';
     if (poolData) {
         poolData.forEach(item => {
             poolDiv.innerHTML += `
                 <div class="log-item">
-                    <small>${new Date(item.created_at).toLocaleString()}</small><br>
+                    <small style="color:#64748b;">${new Date(item.created_at).toLocaleString()}</small><br>
                     <img src="${item.photo_url}" alt="Pool Test Log" />
                 </div>`;
         });
     }
 
     const guestDiv = document.getElementById('admin-guest-list');
-    guestDiv.innerHTML = (guestData && guestData.length) ? '' : '<p>No guest records found.</p>';
+    guestDiv.innerHTML = (guestData && guestData.length) ? '' : '<p style="color:#64748b;">No guest records found.</p>';
     if (guestData) {
         guestData.forEach(item => {
             guestDiv.innerHTML += `
                 <div class="log-item">
-                    <strong>Name:</strong> ${item.full_name}<br>
-                    <strong>Phone:</strong> ${item.phone}<br>
-                    <strong>Guests:</strong> ${item.guest_count}<br>
-                    <small>${new Date(item.created_at).toLocaleString()}</small><br>
+                    <strong>${item.full_name}</strong> (${item.guest_count} Guest${item.guest_count > 1 ? 's' : ''})<br>
+                    <small style="color:#64748b;">📞 ${item.phone} | ${new Date(item.created_at).toLocaleString()}</small><br>
                     <img src="${item.id_photo_url}" alt="Guest ID Proof" />
                 </div>`;
         });
