@@ -1,7 +1,12 @@
 const SUPABASE_URL = 'https://kykbsaubbssotcnltkya.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5a2JzYXViYnNzb3Rjbmx0a3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4MDU4MTgsImV4cCI6MjEwMjM4MTgxOH0.hVRW2xNAlyDIo1haFsegZZMrlJ9EMVI3OUqx_5-zZz4';
 
+// Hardcoded Local Admin Credentials
+const ADMIN_EMAIL = "Ayneantony4159@gmail.com";
+const ADMIN_PASSWORD = "ayneantony";
+
 let supabaseClient;
+let isAdminLoggedIn = false;
 
 window.addEventListener('DOMContentLoaded', () => {
     supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -15,9 +20,8 @@ window.addEventListener('DOMContentLoaded', () => {
         showView('guest-view');
     });
 
-    document.getElementById('btn-admin').addEventListener('click', async () => {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
+    document.getElementById('btn-admin').addEventListener('click', () => {
+        if (isAdminLoggedIn) {
             showView('admin-view');
         } else {
             showView('admin-login-view');
@@ -43,35 +47,24 @@ function previewImage(input, previewId) {
     }
 }
 
-// Handle Admin Authentication Login
-document.getElementById('login-form').addEventListener('submit', async (e) => {
+// Preset Email and Password Login Logic
+document.getElementById('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = document.getElementById('admin-email').value;
+    const email = document.getElementById('admin-email').value.trim();
     const password = document.getElementById('admin-password').value;
-    const btn = document.getElementById('login-submit-btn');
 
-    btn.innerText = 'Authenticating...';
-    btn.disabled = true;
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        alert('Login failed: ' + error.message);
-    } else {
+    if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
         document.getElementById('login-form').reset();
         showView('admin-view');
+    } else {
+        alert('Invalid email or password. Please try again.');
     }
-
-    btn.innerText = 'Log In';
-    btn.disabled = false;
 });
 
-// Logout Admin Session
-async function logoutAdmin() {
-    await supabaseClient.auth.signOut();
+// Logout Local Admin Session
+function logoutAdmin() {
+    isAdminLoggedIn = false;
     showView('home-view');
 }
 
@@ -141,7 +134,6 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     btn.disabled = false;
 });
 
-// Bulk delete pool test logs older than today
 async function deleteAllPoolLogs() {
     const today = new Date().toISOString().split('T')[0];
     const userConfirmed = confirm("Are you sure you want to delete all past pool test results? Today's results will be kept.");
@@ -161,7 +153,6 @@ async function deleteAllPoolLogs() {
     }
 }
 
-// Bulk delete guest logs older than today
 async function deleteAllGuestLogs() {
     const today = new Date().toISOString().split('T')[0];
     const userConfirmed = confirm("Are you sure you want to delete all past guest details? Today's guest details will be kept.");
