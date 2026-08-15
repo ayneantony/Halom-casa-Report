@@ -1,5 +1,5 @@
 const SUPABASE_URL = 'https://kykbsaubbssotcnltkya.supabase.co';
-const SUPABASE_KEY = 'Sb_publishable_N8qfdxd3lZe3Ap2mpmN_WQ_hR4YLNV_';
+const SUPABASE_KEY = 'EyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5a2JzYXViYnNzb3Rjbmx0a3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4MDU4MTgsImV4cCI6MjEwMjM4MTgxOH0.hVRW2xNAlyDIo1haFsegZZMrlJ9EMVI3OUqx_5-zZz4';
 
 let supabaseClient;
 
@@ -140,6 +140,46 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     btn.innerText = 'Submit Check-In';
     btn.disabled = false;
 });
+
+// Bulk delete pool test logs older than today
+async function deleteAllPoolLogs() {
+    const today = new Date().toISOString().split('T')[0];
+    const userConfirmed = confirm("Are you sure you want to delete all past pool test results? Today's results will be kept.");
+    
+    if (userConfirmed) {
+        const { error } = await supabaseClient
+            .from('pool_logs')
+            .delete()
+            .lt('created_at', `${today}T00:00:00.000Z`);
+
+        if (error) {
+            alert('Failed to clear old pool tests: ' + error.message);
+        } else {
+            alert("Past pool test results deleted. Today's records were kept!");
+            fetchAdminData();
+        }
+    }
+}
+
+// Bulk delete guest logs older than today
+async function deleteAllGuestLogs() {
+    const today = new Date().toISOString().split('T')[0];
+    const userConfirmed = confirm("Are you sure you want to delete all past guest details? Today's guest details will be kept.");
+    
+    if (userConfirmed) {
+        const { error } = await supabaseClient
+            .from('guest_logs')
+            .delete()
+            .lt('created_at', `${today}T00:00:00.000Z`);
+
+        if (error) {
+            alert('Failed to clear old guest logs: ' + error.message);
+        } else {
+            alert("Past guest details deleted. Today's records were kept!");
+            fetchAdminData();
+        }
+    }
+}
 
 async function fetchAdminData() {
     const filterDate = document.getElementById('admin-date-filter').value;
