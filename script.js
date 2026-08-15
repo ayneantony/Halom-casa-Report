@@ -1,7 +1,6 @@
 const SUPABASE_URL = 'https://kykbsaubbssotcnltkya.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5a2JzYXViYnNzb3Rjbmx0a3lhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4MDU4MTgsImV4cCI6MjEwMjM4MTgxOH0.hVRW2xNAlyDIo1haFsegZZMrlJ9EMVI3OUqx_5-zZz4';
 
-// Hardcoded Local Admin Credentials
 const ADMIN_EMAIL = "Ayneantony4159@gmail.com";
 const ADMIN_PASSWORD = "ayneantony";
 
@@ -18,6 +17,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-guest').addEventListener('click', () => {
         showView('guest-view');
+        document.getElementById('guest-id').click();
     });
 
     document.getElementById('btn-admin').addEventListener('click', () => {
@@ -47,7 +47,6 @@ function previewImage(input, previewId) {
     }
 }
 
-// Preset Email and Password Login Logic
 document.getElementById('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const email = document.getElementById('admin-email').value.trim();
@@ -58,11 +57,10 @@ document.getElementById('login-form').addEventListener('submit', (e) => {
         document.getElementById('login-form').reset();
         showView('admin-view');
     } else {
-        alert('Invalid email or password. Please try again.');
+        alert('Invalid credentials. Please check your email and password.');
     }
 });
 
-// Logout Local Admin Session
 function logoutAdmin() {
     isAdminLoggedIn = false;
     showView('home-view');
@@ -92,7 +90,7 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
     if (photoUrl) {
         const { error } = await supabaseClient.from('pool_logs').insert([{ photo_url: photoUrl }]);
         if (error) {
-            alert('Database save error: ' + error.message);
+            alert('Database Error: ' + error.message);
         } else {
             alert('Pool test logged successfully!');
             e.target.reset();
@@ -107,7 +105,7 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
 document.getElementById('guest-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('guest-submit-btn');
-    btn.innerText = 'Saving...';
+    btn.innerText = 'Uploading...';
     btn.disabled = true;
 
     const file = document.getElementById('guest-id').files[0];
@@ -115,16 +113,13 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
 
     if (idUrl) {
         const { error } = await supabaseClient.from('guest_logs').insert([{
-            full_name: document.getElementById('guest-name').value,
-            phone: document.getElementById('guest-phone').value,
-            guest_count: document.getElementById('guest-count').value,
             id_photo_url: idUrl
         }]);
 
         if (error) {
-            alert('Database save error: ' + error.message);
+            alert('Database Error: ' + error.message);
         } else {
-            alert('Guest registered successfully!');
+            alert('Guest ID logged successfully!');
             e.target.reset();
             document.getElementById('guest-preview-img').classList.add('hidden');
             showView('home-view');
@@ -136,18 +131,16 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
 
 async function deleteAllPoolLogs() {
     const today = new Date().toISOString().split('T')[0];
-    const userConfirmed = confirm("Are you sure you want to delete all past pool test results? Today's results will be kept.");
-    
-    if (userConfirmed) {
+    if (confirm("Delete all pool test results before today?")) {
         const { error } = await supabaseClient
             .from('pool_logs')
             .delete()
             .lt('created_at', `${today}T00:00:00.000Z`);
 
         if (error) {
-            alert('Failed to clear old pool tests: ' + error.message);
+            alert('Delete Error: ' + error.message);
         } else {
-            alert("Past pool test results deleted. Today's records were kept!");
+            alert("Past pool logs cleared!");
             fetchAdminData();
         }
     }
@@ -155,18 +148,16 @@ async function deleteAllPoolLogs() {
 
 async function deleteAllGuestLogs() {
     const today = new Date().toISOString().split('T')[0];
-    const userConfirmed = confirm("Are you sure you want to delete all past guest details? Today's guest details will be kept.");
-    
-    if (userConfirmed) {
+    if (confirm("Delete all guest IDs before today?")) {
         const { error } = await supabaseClient
             .from('guest_logs')
             .delete()
             .lt('created_at', `${today}T00:00:00.000Z`);
 
         if (error) {
-            alert('Failed to clear old guest logs: ' + error.message);
+            alert('Delete Error: ' + error.message);
         } else {
-            alert("Past guest details deleted. Today's records were kept!");
+            alert("Past guest logs cleared!");
             fetchAdminData();
         }
     }
@@ -184,26 +175,25 @@ async function fetchAdminData() {
     }
 
     const poolDiv = document.getElementById('admin-pool-list');
-    poolDiv.innerHTML = (poolData && poolData.length) ? '' : '<p style="color:#64748b;">No pool records found.</p>';
+    poolDiv.innerHTML = (poolData && poolData.length) ? '' : '<p style="color:#64748b;">No records found.</p>';
     if (poolData) {
         poolData.forEach(item => {
             poolDiv.innerHTML += `
                 <div class="log-item">
-                    <small style="color:#64748b;">${new Date(item.created_at).toLocaleString()}</small><br>
-                    <img src="${item.photo_url}" alt="Pool Test Log" />
+                    <small style="color:#64748b;">📅 ${new Date(item.created_at).toLocaleString()}</small><br>
+                    <img src="${item.photo_url}" alt="Pool Test" />
                 </div>`;
         });
     }
 
     const guestDiv = document.getElementById('admin-guest-list');
-    guestDiv.innerHTML = (guestData && guestData.length) ? '' : '<p style="color:#64748b;">No guest records found.</p>';
+    guestDiv.innerHTML = (guestData && guestData.length) ? '' : '<p style="color:#64748b;">No records found.</p>';
     if (guestData) {
         guestData.forEach(item => {
             guestDiv.innerHTML += `
                 <div class="log-item">
-                    <strong>${item.full_name}</strong> (${item.guest_count} Guest${item.guest_count > 1 ? 's' : ''})<br>
-                    <small style="color:#64748b;">📞 ${item.phone} | ${new Date(item.created_at).toLocaleString()}</small><br>
-                    <img src="${item.id_photo_url}" alt="Guest ID Proof" />
+                    <small style="color:#64748b;">📅 ${new Date(item.created_at).toLocaleString()}</small><br>
+                    <img src="${item.id_photo_url}" alt="Guest ID" />
                 </div>`;
         });
     }
