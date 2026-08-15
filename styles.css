@@ -133,12 +133,12 @@ input:focus {
     position: relative;
     border: 2px dashed #cbd5e1;
     border-radius: var(--radius-sm);
-    padding: 28px 16px;
+    padding: 24px 16px;
     text-align: center;
     background: #f8fafc;
     cursor: pointer;
     transition: all 0.2s ease;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .file-input-wrapper:hover {
@@ -236,6 +236,16 @@ input:focus {
     margin-bottom: 0;
 }
 
+.admin-header .btn.logout {
+    background: #fee2e2;
+    color: var(--danger);
+}
+
+.admin-header .btn.logout:hover {
+    background: var(--danger);
+    color: #ffffff;
+}
+
 .danger-zone {
     display: flex;
     flex-direction: column;
@@ -273,6 +283,20 @@ input:focus {
     padding: 14px;
     border-radius: var(--radius-sm);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Deletion animation effect */
+.log-item.deleting {
+    opacity: 0;
+    transform: translateX(100px) scale(0.9);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border: none;
+    overflow: hidden;
 }
 
 .log-item img {
