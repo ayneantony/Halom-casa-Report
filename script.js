@@ -28,6 +28,26 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+function showToast(message, isError = false) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${isError ? 'error' : ''}`;
+    toast.innerText = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function openImageModal(src) {
+    const modal = document.getElementById('image-modal');
+    const modalImg = document.getElementById('modal-img');
+    modalImg.src = src;
+    modal.classList.remove('hidden');
+}
+
+function closeImageModal() {
+    document.getElementById('image-modal').classList.add('hidden');
+}
+
 function showView(id) {
     document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
@@ -55,21 +75,59 @@ document.getElementById('login-form').addEventListener('submit', (e) => {
         isAdminLoggedIn = true;
         document.getElementById('login-form').reset();
         showView('admin-view');
+        showToast('Welcome back, Admin!');
     } else {
-        alert('Invalid credentials. Please check your email and password.');
+        showToast('Invalid email or password.', true);
     }
 });
 
 function logoutAdmin() {
     isAdminLoggedIn = false;
     showView('home-view');
+    showToast('Logged out successfully.');
 }
 
+// Compress photo using HTML5 Canvas prior to upload
+function compressImage(file, maxWidth = 1200, quality = 0.7) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+            };
+        };
+    });
+}
+
+// Upload with image compression
 async function uploadFile(file, path) {
-    const filePath = `${path}/${Date.now()}_${file.name}`;
-    const { error } = await supabaseClient.storage.from('uploads').upload(filePath, file);
+    const compressedBlob = await compressImage(file, 1200, 0.7);
+    const filePath = `${path}/${Date.now()}_compressed.jpg`;
+    
+    const { error } = await supabaseClient.storage.from('uploads').upload(filePath, compressedBlob, {
+        contentType: 'image/jpeg'
+    });
+
     if (error) { 
-        alert('Upload Error: ' + error.message); 
+        showToast('Upload Error: ' + error.message, true); 
         return null; 
     }
     
@@ -89,9 +147,9 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
     if (photoUrl) {
         const { error } = await supabaseClient.from('pool_logs').insert([{ photo_url: photoUrl }]);
         if (error) {
-            alert('Database Error: ' + error.message);
+            showToast('Database Error: ' + error.message, true);
         } else {
-            alert('Pool test logged successfully!');
+            showToast('Pool test logged successfully!');
             e.target.reset();
             document.getElementById('pool-preview-img').classList.add('hidden');
             showView('home-view');
@@ -119,9 +177,9 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
         }]);
 
         if (error) {
-            alert('Database Error: ' + error.message);
+            showToast('Database Error: ' + error.message, true);
         } else {
-            alert('Guest details logged successfully!');
+            showToast('Guest check-in complete!');
             e.target.reset();
             document.getElementById('guest-preview-img').classList.add('hidden');
             showView('home-view');
@@ -131,12 +189,47 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     btn.disabled = false;
 });
 
-// Helper for log deletion animation
+// CSV Export for Guest Records
+async function downloadGuestCSV() {
+    let { data: guestData, error } = await supabaseClient
+        .from('guest_logs')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error || !guestData || guestData.length === 0) {
+        showToast('No guest records available to export.', true);
+        return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Date & Time,Guest Name,Phone Number,Total Guests,ID Photo URL\n";
+
+    guestData.forEach(item => {
+        const dateStr = `"${new Date(item.created_at).toLocaleString()}"`;
+        const name = `"${(item.full_name || 'N/A').replace(/"/g, '""')}"`;
+        const phone = `"${(item.phone || 'N/A').replace(/"/g, '""')}"`;
+        const count = item.guest_count || 1;
+        const photoUrl = `"${item.id_photo_url || ''}"`;
+
+        csvContent += `${dateStr},${name},${phone},${count},${photoUrl}\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Halom_Casa_Guests_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast("Guest records downloaded successfully!");
+}
+
 async function animateAndDeleteLogs(containerId, deleteAction) {
     const logItems = document.querySelectorAll(`#${containerId} .log-item`);
     
     if (logItems.length === 0) {
-        alert("No past records to clear.");
+        showToast('No past records to clear.');
         return;
     }
 
@@ -157,8 +250,9 @@ async function deleteAllPoolLogs() {
                 .lt('created_at', `${today}T00:00:00.000Z`);
 
             if (error) {
-                alert('Delete Error: ' + error.message);
+                showToast('Delete Error: ' + error.message, true);
             } else {
+                showToast('Past pool logs cleared!');
                 fetchAdminData();
             }
         });
@@ -175,8 +269,9 @@ async function deleteAllGuestLogs() {
                 .lt('created_at', `${today}T00:00:00.000Z`);
 
             if (error) {
-                alert('Delete Error: ' + error.message);
+                showToast('Delete Error: ' + error.message, true);
             } else {
+                showToast('Past guest logs cleared!');
                 fetchAdminData();
             }
         });
@@ -201,7 +296,7 @@ async function fetchAdminData() {
             poolDiv.innerHTML += `
                 <div class="log-item">
                     <small style="color:#64748b;">📅 ${new Date(item.created_at).toLocaleString()}</small><br>
-                    <img src="${item.photo_url}" alt="Pool Test" />
+                    <img src="${item.photo_url}" alt="Pool Test" onclick="openImageModal('${item.photo_url}')" />
                 </div>`;
         });
     }
@@ -214,7 +309,7 @@ async function fetchAdminData() {
                 <div class="log-item">
                     <strong>${item.full_name || 'N/A'}</strong> (${item.guest_count || 1} Guest${item.guest_count > 1 ? 's' : ''})<br>
                     <small style="color:#64748b;">📞 ${item.phone || 'N/A'} | 📅 ${new Date(item.created_at).toLocaleString()}</small><br>
-                    <img src="${item.id_photo_url}" alt="Guest ID" />
+                    <img src="${item.id_photo_url}" alt="Guest ID" onclick="openImageModal('${item.id_photo_url}')" />
                 </div>`;
         });
     }
