@@ -10,20 +10,32 @@
     <div class="container">
         <!-- Main Dashboard View -->
         <div id="home-view" class="card">
-            <h1>Halom Casa</h1>
-            <p class="subtitle">Property Management Portal</p>
-            <button id="btn-pool" class="btn primary">📷 Snap Pool Test</button>
-            <button id="btn-guest" class="btn secondary">📋 Guest Registration</button>
-            <button id="btn-admin" class="btn link">🔒 Admin Dashboard</button>
+            <div class="brand">
+                <h1>Halom Casa</h1>
+                <p class="subtitle">Property Operations Portal</p>
+            </div>
+            
+            <div class="action-grid">
+                <button id="btn-pool" class="btn primary">
+                    <span class="icon">📷</span>
+                    <span>Snap Pool Test</span>
+                </button>
+                <button id="btn-guest" class="btn secondary">
+                    <span class="icon">🪪</span>
+                    <span>Guest Check-In</span>
+                </button>
+            </div>
+
+            <button id="btn-admin" class="btn link">🔒 Admin Access</button>
         </div>
 
         <!-- Option 1: Pool Camera Upload View -->
         <div id="pool-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Home</button>
-            <h2>Pool Test Upload</h2>
+            <button class="btn back" onclick="showView('home-view')">← Back to Dashboard</button>
+            <h2>Pool Test Log</h2>
             <form id="pool-form">
                 <div class="file-input-wrapper">
-                    <span id="pool-file-label">Tap to launch camera 📸</span>
+                    <span id="pool-file-label">Tap to capture pool test 📸</span>
                     <input type="file" id="pool-photo" accept="image/*" capture="environment" required onchange="previewImage(this, 'pool-preview-img')">
                     <img id="pool-preview-img" class="file-preview hidden" />
                 </div>
@@ -31,41 +43,34 @@
             </form>
         </div>
 
-        <!-- Option 2: Guest Registration Camera View -->
+        <!-- Option 2: Guest ID Upload View -->
         <div id="guest-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <button class="btn back" onclick="showView('home-view')">← Back to Dashboard</button>
             <h2>Guest Check-In</h2>
             <form id="guest-form">
-                <label for="guest-name">Guest Full Name</label>
-                <input type="text" id="guest-name" placeholder="John Doe" required>
-
-                <label for="guest-phone">Contact Phone</label>
-                <input type="tel" id="guest-phone" placeholder="+1 234 567 8900" required>
-
-                <label for="guest-count">Total Guests</label>
-                <input type="number" id="guest-count" min="1" value="1" required>
-
-                <label>ID Document Photo</label>
                 <div class="file-input-wrapper">
                     <span id="guest-file-label">Tap to take photo of ID 🪪</span>
                     <input type="file" id="guest-id" accept="image/*" capture="environment" required onchange="previewImage(this, 'guest-preview-img')">
                     <img id="guest-preview-img" class="file-preview hidden" />
                 </div>
-
                 <button type="submit" id="guest-submit-btn" class="btn secondary">Submit Check-In</button>
             </form>
         </div>
 
         <!-- Admin Login View -->
         <div id="admin-login-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Home</button>
-            <h2>Admin Login</h2>
+            <button class="btn back" onclick="showView('home-view')">← Back to Dashboard</button>
+            <h2>Admin Portal</h2>
             <form id="login-form">
-                <label for="admin-email">Email</label>
-                <input type="email" id="admin-email" placeholder="admin@halomcasa.com" required>
+                <div class="input-group">
+                    <label for="admin-email">Email Address</label>
+                    <input type="email" id="admin-email" placeholder="admin@halomcasa.com" required>
+                </div>
 
-                <label for="admin-password">Password</label>
-                <input type="password" id="admin-password" placeholder="••••••••" required>
+                <div class="input-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="••••••••" required>
+                </div>
 
                 <button type="submit" id="login-submit-btn" class="btn primary">Log In</button>
             </form>
@@ -73,27 +78,30 @@
 
         <!-- Admin Dashboard View -->
         <div id="admin-view" class="card hidden">
-            <button class="btn back" onclick="logoutAdmin()">Logout</button>
-            <h2>Admin Logs</h2>
+            <div class="admin-header">
+                <h2>Admin Logs</h2>
+                <button class="btn back logout" onclick="logoutAdmin()">Logout</button>
+            </div>
             
-            <label for="admin-date-filter">Filter by Date</label>
-            <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
-
-            <!-- Bulk Delete Actions -->
-            <div style="margin-top: 15px; display: flex; gap: 8px; flex-direction: column;">
-                <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Delete Past Pool Tests</button>
-                <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Delete Past Guest Details</button>
+            <div class="input-group">
+                <label for="admin-date-filter">Filter Activity Date</label>
+                <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
             </div>
 
-            <h3 style="margin-top: 25px;">Pool Tests</h3>
+            <div class="danger-zone">
+                <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Clear Past Pool Tests</button>
+                <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Clear Past Guest Details</button>
+            </div>
+
+            <h3 class="section-title">Pool Logs</h3>
             <div id="admin-pool-list" class="log-list"></div>
 
-            <h3 style="margin-top: 20px;">Guest Registrations</h3>
+            <h3 class="section-title">Guest ID Logs</h3>
             <div id="admin-guest-list" class="log-list"></div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=2.0"></script>
 </body>
 </html>
