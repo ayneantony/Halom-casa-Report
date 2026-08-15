@@ -3,24 +3,30 @@ const SUPABASE_KEY = 'Sb_publishable_N8qfdxd3lZe3Ap2mpmN_WQ_hR4YLNV_';
 
 let supabaseClient;
 
-// Initialize Supabase safely once page loads
 window.addEventListener('DOMContentLoaded', () => {
     supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Attach click listeners to main buttons
-    document.getElementById('btn-pool').addEventListener('click', () => showView('pool-view'));
-    document.getElementById('btn-guest').addEventListener('click', () => showView('guest-view'));
-    document.getElementById('btn-admin').addEventListener('click', () => showView('admin-view'));
+    document.getElementById('btn-pool').addEventListener('click', () => {
+        showView('pool-view');
+        // Triggers the camera opening instantly on tap
+        document.getElementById('pool-photo').click();
+    });
+
+    document.getElementById('btn-guest').addEventListener('click', () => {
+        showView('guest-view');
+    });
+
+    document.getElementById('btn-admin').addEventListener('click', () => {
+        showView('admin-view');
+    });
 });
 
-// View switching function
 function showView(id) {
     document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
     if (id === 'admin-view') fetchAdminData();
 }
 
-// Upload file to Supabase Cloud Storage
 async function uploadFile(file, path) {
     const filePath = `${path}/${Date.now()}_${file.name}`;
     const { error } = await supabaseClient.storage.from('uploads').upload(filePath, file);
@@ -33,10 +39,11 @@ async function uploadFile(file, path) {
     return data.publicUrl;
 }
 
-// Handle Option 1 Form
 document.getElementById('pool-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = document.getElementById('pool-photo').files[0];
+    if (!file) return;
+
     const photoUrl = await uploadFile(file, 'pool');
     
     if (photoUrl) {
@@ -51,10 +58,11 @@ document.getElementById('pool-form').addEventListener('submit', async (e) => {
     }
 });
 
-// Handle Option 2 Form
 document.getElementById('guest-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = document.getElementById('guest-id').files[0];
+    if (!file) return;
+
     const idUrl = await uploadFile(file, 'guest-ids');
 
     if (idUrl) {
@@ -75,7 +83,6 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     }
 });
 
-// Fetch Data for Admin Dashboard
 async function fetchAdminData() {
     const filterDate = document.getElementById('admin-date-filter').value;
     
