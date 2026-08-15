@@ -43,16 +43,32 @@
             </form>
         </div>
 
-        <!-- Option 2: Guest ID Upload View -->
+        <!-- Option 2: Guest Registration View -->
         <div id="guest-view" class="card hidden">
             <button class="btn back" onclick="showView('home-view')">← Back to Dashboard</button>
             <h2>Guest Check-In</h2>
             <form id="guest-form">
+                <div class="input-group">
+                    <label for="guest-name">Guest Full Name</label>
+                    <input type="text" id="guest-name" placeholder="Enter Guest Name" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="guest-phone">Contact Phone</label>
+                    <input type="tel" id="guest-phone" placeholder="Enter Mobile Number" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="guest-count">Total Guests</label>
+                    <input type="number" id="guest-count" placeholder="Enter Total Guests" min="1" value="1" required>
+                </div>
+
                 <div class="file-input-wrapper">
                     <span id="guest-file-label">Tap to take photo of ID 🪪</span>
                     <input type="file" id="guest-id" accept="image/*" capture="environment" required onchange="previewImage(this, 'guest-preview-img')">
                     <img id="guest-preview-img" class="file-preview hidden" />
                 </div>
+
                 <button type="submit" id="guest-submit-btn" class="btn secondary">Submit Check-In</button>
             </form>
         </div>
@@ -79,10 +95,12 @@
         <!-- Admin Dashboard View -->
         <div id="admin-view" class="card hidden">
             <div class="admin-header">
-                <h2>Admin Logs</h2>
+                <button class="btn back" onclick="showView('home-view')">← Home</button>
                 <button class="btn back logout" onclick="logoutAdmin()">Logout</button>
             </div>
             
+            <h2>Admin Logs</h2>
+
             <div class="input-group">
                 <label for="admin-date-filter">Filter Activity Date</label>
                 <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
@@ -96,12 +114,12 @@
             <h3 class="section-title">Pool Logs</h3>
             <div id="admin-pool-list" class="log-list"></div>
 
-            <h3 class="section-title">Guest ID Logs</h3>
+            <h3 class="section-title">Guest Details & IDs</h3>
             <div id="admin-guest-list" class="log-list"></div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=2.0"></script>
+    <script src="script.js?v=4.0"></script>
 </body>
 </html>
