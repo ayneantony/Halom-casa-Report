@@ -75,10 +75,17 @@
         <div id="admin-view" class="card hidden">
             <button class="btn back" onclick="logoutAdmin()">Logout</button>
             <h2>Admin Logs</h2>
+            
             <label for="admin-date-filter">Filter by Date</label>
             <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
 
-            <h3 style="margin-top: 20px;">Pool Tests</h3>
+            <!-- Bulk Delete Actions -->
+            <div style="margin-top: 15px; display: flex; gap: 8px; flex-direction: column;">
+                <button class="btn-delete" onclick="deleteAllPoolLogs()">🗑️ Delete Past Pool Tests</button>
+                <button class="btn-delete" onclick="deleteAllGuestLogs()">🗑️ Delete Past Guest Details</button>
+            </div>
+
+            <h3 style="margin-top: 25px;">Pool Tests</h3>
             <div id="admin-pool-list" class="log-list"></div>
 
             <h3 style="margin-top: 20px;">Guest Registrations</h3>
