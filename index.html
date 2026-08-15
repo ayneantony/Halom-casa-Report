@@ -3,65 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Halom Casa | Camera Portal</title>
+    <title>Halom Casa | Operations</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
-        <!-- Main Navigation View -->
+        <!-- Main Dashboard View -->
         <div id="home-view" class="card">
-            <h1>Welcome to Halom Casa</h1>
-            <p>Select an option below:</p>
-            <button id="btn-pool" class="btn primary">Option 1: Snap Pool Test</button>
-            <button id="btn-guest" class="btn secondary">Option 2: Guest Registration</button>
-            <button id="btn-admin" class="btn link">Admin Portal</button>
+            <h1>Halom Casa</h1>
+            <p class="subtitle">Property Management Portal</p>
+            <button id="btn-pool" class="btn primary">📷 Snap Pool Test</button>
+            <button id="btn-guest" class="btn secondary">📋 Guest Registration</button>
+            <button id="btn-admin" class="btn link">🔒 Admin Dashboard</button>
         </div>
 
-        <!-- Option 1: Pool Direct Camera View -->
+        <!-- Option 1: Pool Camera Upload View -->
         <div id="pool-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Back</button>
-            <h2>Pool Test Camera</h2>
+            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <h2>Pool Test Upload</h2>
             <form id="pool-form">
-                <label for="pool-photo">Take Photo of Test:</label>
-                <!-- Direct camera capture attribute added -->
-                <input type="file" id="pool-photo" accept="image/*" capture="environment" required>
-                <button type="submit" class="btn primary">Upload Pool Photo</button>
+                <div class="file-input-wrapper">
+                    <span id="pool-file-label">Tap to launch camera 📸</span>
+                    <input type="file" id="pool-photo" accept="image/*" capture="environment" required onchange="previewImage(this, 'pool-preview-img')">
+                    <img id="pool-preview-img" class="file-preview hidden" />
+                </div>
+                <button type="submit" id="pool-submit-btn" class="btn primary">Upload Entry</button>
             </form>
         </div>
 
         <!-- Option 2: Guest Registration Camera View -->
         <div id="guest-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Back</button>
-            <h2>Guest Registration</h2>
+            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <h2>Guest Check-In</h2>
             <form id="guest-form">
-                <label for="guest-name">Full Name:</label>
-                <input type="text" id="guest-name" required>
+                <label for="guest-name">Guest Full Name</label>
+                <input type="text" id="guest-name" placeholder="John Doe" required>
 
-                <label for="guest-phone">Phone Number:</label>
-                <input type="tel" id="guest-phone" required>
+                <label for="guest-phone">Contact Phone</label>
+                <input type="tel" id="guest-phone" placeholder="+1 234 567 8900" required>
 
-                <label for="guest-count">Number of Guests:</label>
+                <label for="guest-count">Total Guests</label>
                 <input type="number" id="guest-count" min="1" value="1" required>
 
-                <label for="guest-id">Take Photo of ID Proof:</label>
-                <!-- Direct camera capture attribute added -->
-                <input type="file" id="guest-id" accept="image/*" capture="environment" required>
+                <label>ID Document Photo</label>
+                <div class="file-input-wrapper">
+                    <span id="guest-file-label">Tap to take photo of ID 🪪</span>
+                    <input type="file" id="guest-id" accept="image/*" capture="environment" required onchange="previewImage(this, 'guest-preview-img')">
+                    <img id="guest-preview-img" class="file-preview hidden" />
+                </div>
 
-                <button type="submit" class="btn secondary">Submit Registration</button>
+                <button type="submit" id="guest-submit-btn" class="btn secondary">Submit Check-In</button>
             </form>
         </div>
 
         <!-- Admin Dashboard View -->
         <div id="admin-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Back</button>
-            <h2>Admin Dashboard</h2>
-            <label for="admin-date-filter">Filter Records by Date:</label>
+            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <h2>Admin Logs</h2>
+            <label for="admin-date-filter">Filter by Date</label>
             <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
 
-            <h3>Pool Logs</h3>
+            <h3 style="margin-top: 20px;">Pool Tests</h3>
             <div id="admin-pool-list" class="log-list"></div>
 
-            <h3>Guest Logs</h3>
+            <h3 style="margin-top: 20px;">Guest Registrations</h3>
             <div id="admin-guest-list" class="log-list"></div>
         </div>
     </div>
