@@ -56,9 +56,24 @@
             </form>
         </div>
 
+        <!-- Admin Login View -->
+        <div id="admin-login-view" class="card hidden">
+            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <label for="admin-email">Email</label>
+                <input type="email" id="admin-email" placeholder="admin@halomcasa.com" required>
+
+                <label for="admin-password">Password</label>
+                <input type="password" id="admin-password" placeholder="••••••••" required>
+
+                <button type="submit" id="login-submit-btn" class="btn primary">Log In</button>
+            </form>
+        </div>
+
         <!-- Admin Dashboard View -->
         <div id="admin-view" class="card hidden">
-            <button class="btn back" onclick="showView('home-view')">← Home</button>
+            <button class="btn back" onclick="logoutAdmin()">Logout</button>
             <h2>Admin Logs</h2>
             <label for="admin-date-filter">Filter by Date</label>
             <input type="date" id="admin-date-filter" onchange="fetchAdminData()">
