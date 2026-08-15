@@ -87,7 +87,7 @@ function logoutAdmin() {
     showToast('Logged out successfully.');
 }
 
-// Compress photo using HTML5 Canvas prior to upload
+// Canvas-based client-side image compression
 function compressImage(file, maxWidth = 1200, quality = 0.7) {
     return new Promise((resolve) => {
         const reader = new FileReader();
@@ -117,7 +117,7 @@ function compressImage(file, maxWidth = 1200, quality = 0.7) {
     });
 }
 
-// Upload with image compression
+// Upload file to Supabase with compression
 async function uploadFile(file, path) {
     const compressedBlob = await compressImage(file, 1200, 0.7);
     const filePath = `${path}/${Date.now()}_compressed.jpg`;
@@ -189,8 +189,26 @@ document.getElementById('guest-form').addEventListener('submit', async (e) => {
     btn.disabled = false;
 });
 
-// CSV Export for Guest Records
-async function downloadGuestCSV() {
+// Convert image URL to Base64 for embedding in standalone report
+async function getBase64Image(url) {
+    try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = () => resolve(url);
+            reader.readAsDataURL(blob);
+        });
+    } catch (e) {
+        return url;
+    }
+}
+
+// Generate & Download Single-File HTML Report with Embedded Photos
+async function downloadGuestReport() {
+    showToast('Generating report with photos...');
+    
     let { data: guestData, error } = await supabaseClient
         .from('guest_logs')
         .select('*')
@@ -201,35 +219,65 @@ async function downloadGuestCSV() {
         return;
     }
 
-    let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Date & Time,Guest Name,Phone Number,Total Guests,ID Photo URL\n";
+    let reportHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Halom Casa - Guest Records</title>
+        <style>
+            body { font-family: sans-serif; padding: 20px; background: #f8fafc; color: #0f172a; }
+            h1 { text-align: center; margin-bottom: 20px; }
+            .record-card { background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; max-width: 500px; margin-left: auto; margin-right: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+            .record-card strong { font-size: 1.1rem; }
+            .record-card p { margin: 6px 0; color: #475569; }
+            .record-card img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid #e2e8f0; }
+        </style>
+    </head>
+    <body>
+        <h1>Halom Casa - Guest Check-In Backup</h1>
+    `;
 
-    guestData.forEach(item => {
-        const dateStr = `"${new Date(item.created_at).toLocaleString()}"`;
-        const name = `"${(item.full_name || 'N/A').replace(/"/g, '""')}"`;
-        const phone = `"${(item.phone || 'N/A').replace(/"/g, '""')}"`;
-        const count = item.guest_count || 1;
-        const photoUrl = `"${item.id_photo_url || ''}"`;
+    for (const item of guestData) {
+        let imageSrc = item.id_photo_url;
+        if (imageSrc) {
+            imageSrc = await getBase64Image(imageSrc);
+        }
 
-        csvContent += `${dateStr},${name},${phone},${count},${photoUrl}\n`;
-    });
+        reportHTML += `
+            <div class="record-card">
+                <strong>${item.full_name || 'N/A'}</strong> (${item.guest_count || 1} Guest${(item.guest_count || 1) > 1 ? 's' : ''})
+                <p>📞 Phone: ${item.phone || 'N/A'}</p>
+                <p>📅 Date: ${new Date(item.created_at).toLocaleString()}</p>
+                ${imageSrc ? `<img src="${imageSrc}" alt="ID Photo" />` : '<p>No Photo Attached</p>'}
+            </div>
+        `;
+    }
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Halom_Casa_Guests_${new Date().toISOString().split('T')[0]}.csv`);
+    reportHTML += `</body></html>`;
+
+    const blob = new Blob([reportHTML], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Halom_Casa_Guest_Report_${new Date().toISOString().split('T')[0]}.html`);
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
 
-    showToast("Guest records downloaded successfully!");
+    setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }, 100);
+
+    showToast('Report downloaded successfully!');
 }
 
+// Log Deletion Animations & Operations
 async function animateAndDeleteLogs(containerId, deleteAction) {
     const logItems = document.querySelectorAll(`#${containerId} .log-item`);
     
     if (logItems.length === 0) {
-        showToast('No past records to clear.');
+        showToast('No records available to clear.');
         return;
     }
 
@@ -240,28 +288,31 @@ async function animateAndDeleteLogs(containerId, deleteAction) {
     }, 400);
 }
 
-async function deleteAllPoolLogs() {
+// 1. Delete TODAY'S Guest Logs
+async function deleteTodayGuestLogs() {
     const today = new Date().toISOString().split('T')[0];
-    if (confirm("Delete all pool test results before today?")) {
-        await animateAndDeleteLogs('admin-pool-list', async () => {
+    if (confirm("Delete ALL guest details submitted TODAY?")) {
+        await animateAndDeleteLogs('admin-guest-list', async () => {
             const { error } = await supabaseClient
-                .from('pool_logs')
+                .from('guest_logs')
                 .delete()
-                .lt('created_at', `${today}T00:00:00.000Z`);
+                .gte('created_at', `${today}T00:00:00.000Z`)
+                .lte('created_at', `${today}T23:59:59.999Z`);
 
             if (error) {
                 showToast('Delete Error: ' + error.message, true);
             } else {
-                showToast('Past pool logs cleared!');
+                showToast("Today's guest logs cleared!");
                 fetchAdminData();
             }
         });
     }
 }
 
+// 2. Delete PAST Guest Logs (Before Today)
 async function deleteAllGuestLogs() {
     const today = new Date().toISOString().split('T')[0];
-    if (confirm("Delete all guest details before today?")) {
+    if (confirm("Delete all guest details submitted BEFORE today?")) {
         await animateAndDeleteLogs('admin-guest-list', async () => {
             const { error } = await supabaseClient
                 .from('guest_logs')
@@ -271,7 +322,48 @@ async function deleteAllGuestLogs() {
             if (error) {
                 showToast('Delete Error: ' + error.message, true);
             } else {
-                showToast('Past guest logs cleared!');
+                showToast("Past guest logs cleared!");
+                fetchAdminData();
+            }
+        });
+    }
+}
+
+// 3. Delete TODAY'S Pool Logs
+async function deleteTodayPoolLogs() {
+    const today = new Date().toISOString().split('T')[0];
+    if (confirm("Delete ALL pool test results submitted TODAY?")) {
+        await animateAndDeleteLogs('admin-pool-list', async () => {
+            const { error } = await supabaseClient
+                .from('pool_logs')
+                .delete()
+                .gte('created_at', `${today}T00:00:00.000Z`)
+                .lte('created_at', `${today}T23:59:59.999Z`);
+
+            if (error) {
+                showToast('Delete Error: ' + error.message, true);
+            } else {
+                showToast("Today's pool logs cleared!");
+                fetchAdminData();
+            }
+        });
+    }
+}
+
+// 4. Delete PAST Pool Logs (Before Today)
+async function deleteAllPoolLogs() {
+    const today = new Date().toISOString().split('T')[0];
+    if (confirm("Delete all pool test results submitted BEFORE today?")) {
+        await animateAndDeleteLogs('admin-pool-list', async () => {
+            const { error } = await supabaseClient
+                .from('pool_logs')
+                .delete()
+                .lt('created_at', `${today}T00:00:00.000Z`);
+
+            if (error) {
+                showToast('Delete Error: ' + error.message, true);
+            } else {
+                showToast("Past pool logs cleared!");
                 fetchAdminData();
             }
         });
