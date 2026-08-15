@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Halom Casa | Management Portal</title>
     <link rel="stylesheet" href="styles.css">
-    <!-- Supabase JavaScript SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <div class="container">
@@ -14,9 +12,9 @@
         <div id="home-view" class="card">
             <h1>Welcome to Halom Casa</h1>
             <p>Select an option below:</p>
-            <button class="btn primary" onclick="showView('pool-view')">Option 1: Pool Test Upload</button>
-            <button class="btn secondary" onclick="showView('guest-view')">Option 2: Guest Registration</button>
-            <button class="btn link" onclick="showView('admin-view')">Admin Portal</button>
+            <button id="btn-pool" class="btn primary">Option 1: Pool Test Upload</button>
+            <button id="btn-guest" class="btn secondary">Option 2: Guest Registration</button>
+            <button id="btn-admin" class="btn link">Admin Portal</button>
         </div>
 
         <!-- Option 1: Pool Upload View -->
@@ -65,6 +63,9 @@
             <div id="admin-guest-list" class="log-list"></div>
         </div>
     </div>
+
+    <!-- Load Supabase JS SDK first, then script.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
 </html>
